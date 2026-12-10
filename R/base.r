@@ -30,7 +30,7 @@ entrez_tool <- function() 'rentrez'
 
 make_entrez_query <- function(util, config, interface=".fcgi?", by_id=FALSE, debug_mode=FALSE, ...){
     uri <- paste0("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/", util, interface)
-    args <- list(..., email=entrez_email(), tool=entrez_tool())
+    args <- lapply(list(..., email=entrez_email(), tool=entrez_tool()), plain_number)
     if(!("api_key" %in% names(args))){ #no api key set, try to use the sytem var
         if(is_entrez_key_set()){
             args$api_key <- Sys.getenv('ENTREZ_KEY')
@@ -77,6 +77,24 @@ make_entrez_query <- function(util, config, interface=".fcgi?", by_id=FALSE, deb
     httr::content(response, as="text", encoding="UTF-8")
 }
 
+
+#Write a number in plain digits. R writes a round number from 100000 up in
+#scientific notation, and NCBI does not read that as the number (#158). Whole
+#numbers, which is what ids, retmax and retstart are, go through sprintf() in
+#one call. Any other number is written one value at a time, so one decimal
+#does not add a ".0" to the rest. A list is handled item by item.
+plain_number <- function(x){
+    if(is.list(x)){
+        return(lapply(x, plain_number))
+    }
+    if(!is.numeric(x)){
+        return(x)
+    }
+    if(!is.object(x) && all(is.finite(x)) && all(x == trunc(x))){
+        return(sprintf("%.0f", x + 0))
+    }
+    unname(vapply(x, format, character(1), scientific=FALSE, trim=TRUE, digits=15))
+}
 
 #The longest url sent by GET. NCBI answers a longer one with HTTP 414: on
 #2026-11-15 a pubmed search with a url of 4098 characters went through and one

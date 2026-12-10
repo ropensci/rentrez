@@ -46,3 +46,14 @@ test_that("We give a useful error when an empty ID vector is passed", {
     )
     expect_error(entrez_fetch(db="taxonomy", id= ET$ids, rettype="uilist"))
 })
+
+test_that("Round numbers reach NCBI as the numbers they are", {
+    #R writes 100000 as 1e+05 and 30000000 as 3e+07. NCBI rejected the first
+    #as a retmax and read the second as the ids 3 and 7 (#158). The search is
+    #in gene because PubMed limits a search to its first 9,999 records.
+    brca1 <- net(entrez_search(db="gene", term="BRCA1[Gene Name] AND human[Organism]",
+                               retmax=100000))
+    expect_true(length(brca1$ids) > 0)
+    rec <- net(entrez_summary(db="pubmed", id=30000000))
+    expect_equal(rec$uid, "30000000")
+})
