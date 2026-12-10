@@ -58,6 +58,13 @@
   `by_id = TRUE` request is unchanged, because its IDs stay in the URL
   (#163, thanks @billdenney).
 
+* Numbers go to NCBI in plain digits. R writes a round number from 100,000 up
+  in scientific notation, which NCBI does not read as the number. ESearch
+  rejected `retmax = 100000` and `retstart = 100000`. EFetch ignored
+  `retstart = 100000` and returned the first records again. The numeric ID
+  30000000 went out as `3e+07`, and NCBI returned PubMed records 3 and 7. An
+  ID given as text was not affected (#158).
+
 * `entrez_fetch(parsed = TRUE)` parses both `rettype = "gbc"` and
   `rettype = "gpc"`, the INSDSeq XML formats for nucleotide and protein
   records. The check listed only `"gpc"` and the parser handled only `"gbc"`,
