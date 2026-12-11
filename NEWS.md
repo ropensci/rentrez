@@ -78,6 +78,13 @@
   unanswered: an accession comes back as a GI number, and only the neighbor
   commands repeat the ID (#238).
 
+* `entrez_link(by_id = TRUE)` gives each ID its own result for every `cmd`.
+  With `acheck` and the linkout commands `llinks`, `llinkslib` and `prlinks`,
+  each ID came back with the links of all the IDs sent, and nothing warned of
+  it. `neighbor_history` failed on a names error. Four parsers searched the
+  whole reply where they should have read the one LinkSet they were given
+  (#222).
+
 ## MINOR IMPROVEMENTS
 
 * HTTP failures name the query that caused them, with the API key removed. The

@@ -177,7 +177,7 @@ make_elink_fxn <- function(cmd){
 
 parse_neighbors <- function(x, scores=FALSE){
     content <- ""
-    if("-1" %in% xpathSApply(x, "//IdList/Id", xmlValue)){
+    if("-1" %in% xpathSApply(x, "IdList/Id", xmlValue)){
        warning("Some IDs not found")
     }
     db_names <- xpathSApply(x, "LinkSetDb/LinkName", xmlValue)
@@ -199,14 +199,14 @@ parse_history <- function(x){
     qks <-    xpathSApply(x, "LinkSetDbHistory/QueryKey", xmlValue, simplify=FALSE)
     cookie <- xmlValue(x[["WebEnv"]])
     histories <- lapply(qks, web_history, WebEnv=cookie)
-    names(histories) <-    xpathSApply(x, "//LinkSetDbHistory/LinkName", xmlValue)
+    names(histories) <-    xpathSApply(x, "LinkSetDbHistory/LinkName", xmlValue)
     res <- list(web_histories=histories, file=x)
     attr(res, "content") <- paste0(" $web_histories: Objects containing web history information\n")
     res
 }
 
 parse_acheck <- function(x){
-    db_info <- xpathApply(x, "//LinkInfo", xmlToList)
+    db_info <- xpathApply(x, "IdCheckList/IdLinkSet/LinkInfo", xmlToList)
     names(db_info) <-  sapply(db_info, "[[","LinkName")
     class(db_info)  <-  "elink_classic"
     res <- list(linked_databses = db_info)
@@ -236,7 +236,7 @@ parse_check <- function(x, attr){
 }
 
 parse_linkouts <- function(x){
-    per_id <- xpathApply(x, "//IdUrlList/IdUrlSet")
+    per_id <- xpathApply(x, "IdUrlList/IdUrlSet")
     if(length(per_id) == 0){
         #NCBI saying why is a failure. NCBI saying nothing means this id has no
         #linkouts to give, which is an answer, so hand back an empty set.

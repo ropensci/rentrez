@@ -61,6 +61,35 @@ test_that("by_id mode works for elinks", {
     expect_that(elinks_by_id[[1]], is_a("elink"))
 })
 
+#The linkout, acheck and neighbor_history parsers searched the whole reply, so
+#in by_id mode every id came back with the links of all the ids, and
+#neighbor_history failed (#222). Each id is compared with what NCBI returns
+#when it is asked about alone.
+test_that("by_id mode gives each id its own result, whatever the cmd", {
+    skip_without_ncbi(ncbi_ok)
+    ids <- c(19880848, 22883857)
+    ask <- function(cmd, id=ids, by_id=TRUE){
+        net(entrez_link(dbfrom="pubmed", db="all", id=id, cmd=cmd, by_id=by_id))
+    }
+    for(cmd_arg in setdiff(c("llinks", "prlinks"), unserved)){
+        urls <- ask(cmd_arg)
+        expect_equal(names(urls[[1]]$linkouts), "ID_19880848", info=cmd_arg)
+        expect_equal(names(urls[[2]]$linkouts), "ID_22883857", info=cmd_arg)
+    }
+    if(!"acheck" %in% unserved){
+        databases <- ask("acheck")
+        alone <- ask("acheck", id=ids[2], by_id=FALSE)
+        expect_equal(names(databases[[2]]$linked_databses), names(alone$linked_databses))
+    }
+    if(!"neighbor_history" %in% unserved){
+        histories <- ask("neighbor_history")
+        alone <- ask("neighbor_history", id=ids[2], by_id=FALSE)
+        expect_equal(length(histories), 2)
+        expect_equal(names(histories[[2]]$web_histories), names(alone$web_histories))
+        expect_that(histories[[2]]$web_histories[[1]], is_a("web_history"))
+    }
+})
+
 test_that("elink printing behaves", {
     skip_without_ncbi(ncbi_ok)
     expect_output(print(elinks_by_id), "List of 2 elink objects,each containing")
