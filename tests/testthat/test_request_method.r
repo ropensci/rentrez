@@ -40,15 +40,39 @@ test_that("the cut-off is the length of the url", {
     uri <- "https://example.org/?"
     padding <- function(n) list(a = paste(rep("a", n), collapse = ""))
     longest <- rentrez:::max_url_length() - nchar(paste0(uri, "a="))
-    expect_equal(rentrez:::request_method(uri, padding(longest), 0, FALSE), "GET")
-    expect_equal(rentrez:::request_method(uri, padding(longest + 1), 0, FALSE), "POST")
+    expect_equal(rentrez:::request_method(uri, padding(longest), 0), "GET")
+    expect_equal(rentrez:::request_method(uri, padding(longest + 1), 0), "POST")
 })
 
-# A by_id request writes its ids into the url itself, so POST as it stands
-# would not shorten that url. Its length is left out of the choice.
-test_that("the length of a by_id request does not move it to POST", {
+# A by_id request has one id field for each id. By GET they are written into
+# the url. By POST they have to leave it: with the ids still in the url, 400
+# PubMed ids sent by POST got HTTP 414 from NCBI.
+by_id_request <- function(ids) {
+    rentrez:::make_entrez_query("elink", dbfrom = "pubmed", db = "pmc", id = ids,
+                                by_id = TRUE, config = list(), debug_mode = TRUE)
+}
+
+test_that("a short by_id request keeps its ids in the url", {
+    req <- by_id_request(pmids(3))
+    expect_equal(req$method, "GET")
+    expect_true(endsWith(req$uri, "elink.fcgi?id=30000001&id=30000002&id=30000003"))
+    expect_false("id" %in% names(req$args))
+})
+
+test_that("a by_id request sent by POST carries its ids as fields", {
+    req <- by_id_request(pmids(201))
+    expect_equal(req$method, "POST")
+    expect_true(endsWith(req$uri, "elink.fcgi?"))
+    id_fields <- req$args[names(req$args) == "id"]
+    expect_equal(unname(unlist(id_fields)), as.character(pmids(201)))
+    expect_equal(req$args$db, "pmc")
+})
+
+test_that("a by_id request too long for a url goes by POST", {
     expect_equal(method_for("elink", dbfrom = "nuccore", db = "gene",
-                            id = accessions(180), by_id = TRUE), "GET")
+                            id = accessions(180), by_id = TRUE), "POST")
+    expect_equal(method_for("elink", dbfrom = "nuccore", db = "gene",
+                            id = accessions(20), by_id = TRUE), "GET")
 })
 
 # The tests above read the choice from debug_mode, which returns before any
@@ -72,4 +96,26 @@ test_that("the request is sent by the chosen method", {
     }
     expect_equal(send("Cancer"), "GET with the fields in the url")
     expect_equal(send(long_term), "POST with the fields in the body")
+})
+
+# Stand-ins again, this time reporting where the ids of a by_id request went.
+test_that("a by_id request puts its ids where the method needs them", {
+    stand_in <- function(url, ..., query = NULL, body = NULL, config = list()) {
+        in_url <- lengths(regmatches(url, gregexpr("id=", url, fixed = TRUE)))
+        structure(list(
+            status_code = 200L,
+            url = url,
+            headers = structure(list(`content-type` = "text/plain"),
+                                class = c("insensitive", "list")),
+            content = charToRaw(paste(in_url, "ids in the url,", sum(names(body) == "id"),
+                                      "in the body"))),
+            class = "response")
+    }
+    local_mocked_bindings(GET = stand_in, POST = stand_in, .package = "httr")
+    send <- function(n) {
+        rentrez:::make_entrez_query("elink", config = NULL, by_id = TRUE,
+                                    dbfrom = "pubmed", db = "pmc", id = pmids(n))
+    }
+    expect_equal(send(3), "3 ids in the url, 0 in the body")
+    expect_equal(send(450), "0 ids in the url, 450 in the body")
 })

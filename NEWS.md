@@ -54,8 +54,7 @@
   characters made a URL that NCBI refused with HTTP 414, and the error
   suggested web history, which does not shorten a term. Requests whose URL
   would be too long now use POST, as requests with more than 200 IDs do.
-  `entrez_citmatch()` takes a long list of citations for the same reason. A
-  `by_id = TRUE` request is unchanged, because its IDs stay in the URL
+  `entrez_citmatch()` takes a long list of citations for the same reason
   (#163, thanks @billdenney).
 
 * Numbers go to NCBI in plain digits. R writes a round number from 100,000 up
@@ -84,6 +83,12 @@
   it. `neighbor_history` failed on a names error. Four parsers searched the
   whole reply where they should have read the one LinkSet they were given
   (#222).
+
+* `entrez_link(by_id = TRUE)` takes more IDs than fit in a URL. Its IDs stayed
+  in the URL when the request went by POST, so 400 PubMed IDs got HTTP 414,
+  with an error that suggested web history, which `by_id` cannot use. A
+  request sent by POST now carries them in its body, and a `by_id` request
+  whose URL would be too long goes by POST like any other.
 
 ## MINOR IMPROVEMENTS
 

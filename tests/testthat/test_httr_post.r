@@ -33,3 +33,14 @@ test_that("A search term too long for a url goes through", {
     expect_that(long_search, is_a("esearch"))
     expect_true(long_search$count > 0)
 })
+
+test_that("A by_id request with more ids than fit in a url goes through", {
+    #400 PubMed ids make a url that NCBI refuses with HTTP 414. They used to
+    #stay in the url when the request went by POST
+    many_ids <- 30000000 + 1:400
+    checked <- net(entrez_link(dbfrom="pubmed", db="pubmed", id=many_ids,
+                               cmd="ncheck", by_id=TRUE))
+    expect_equal(length(checked), 400)
+    answered <- vapply(checked, function(x) names(x$check), character(1))
+    expect_equal(unname(answered), as.character(many_ids))
+})

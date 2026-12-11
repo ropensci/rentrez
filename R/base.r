@@ -37,16 +37,29 @@ make_entrez_query <- function(util, config, interface=".fcgi?", by_id=FALSE, deb
         }
     }
     id_length <- length(args$id)
+    #A by_id request has one id field for each id, which is how NCBI is asked
+    #to answer each id on its own. By GET those fields are written into the
+    #url here, because httr keeps only the first of several query fields with
+    #one name. By POST they go in the body with the other fields, so the url
+    #stays short however many ids there are.
+    id_fields <- NULL
+    get_uri <- uri
     if("id" %in% names(args)){
         if(by_id){
-            ids_string <- paste0("id=", args$id, collapse="&")
+            id_fields <- as.list(args$id)
+            names(id_fields) <- rep("id", id_length)
+            get_uri <- paste0(uri, paste0("id=", args$id, collapse="&"))
             args$id <- NULL
-            uri <- paste0(uri, ids_string)
         } else {
             args$id <- paste(args$id, collapse=",")
         }
     }
-    method <- request_method(uri, args, id_length, by_id)
+    method <- request_method(get_uri, args, id_length)
+    if(method == "POST"){
+        args <- c(args, id_fields)
+    } else {
+        uri <- get_uri
+    }
     if(debug_mode){
         return( list(uri = uri, args=args, method=method ) )
     }
@@ -106,14 +119,12 @@ max_url_length <- function() 3000
 #Choose GET or POST for a request. GET is the default, because its url holds
 #the whole query and entrez_check() quotes that url in error messages. Two
 #kinds of request go by POST, which carries the same fields in the body: one
-#with more than 200 ids, and one whose url would be too long (#163). A by_id
-#request is left out of the second test. Its ids are written into the url
-#itself, so sending it by POST as it stands would not shorten that url.
-request_method <- function(uri, args, id_length, by_id){
+#with more than 200 ids, and one whose url would be too long (#163).
+request_method <- function(uri, args, id_length){
     if(id_length > 200){
         return("POST")
     }
-    if(!by_id && nchar(httr::modify_url(uri, query=args)) > max_url_length()){
+    if(nchar(httr::modify_url(uri, query=args)) > max_url_length()){
         return("POST")
     }
     "GET"
