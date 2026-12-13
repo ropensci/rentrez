@@ -49,3 +49,19 @@ test_that("parse_pubmed_xml handles single author without ForeName and collectiv
     )
     expect_equal(parse_pubmed_xml(collective_only_xml)$authors, character(0))
 })
+
+test_that("parse_pubmed_xml keeps the authors of two records separate", {
+    article <- function(authors_xml) {
+        gsub("</?PubmedArticleSet>", "", pubmed_xml(authors_xml))
+    }
+    two <- paste0(
+        "<PubmedArticleSet>",
+        article("<Author><LastName>Madonna</LastName></Author>"),
+        article(paste0("<Author><LastName>Smith</LastName>",
+                       "<ForeName>Jane</ForeName></Author>")),
+        "</PubmedArticleSet>"
+    )
+    recs <- parse_pubmed_xml(two)
+    expect_equal(recs[[1]]$authors, "Madonna")
+    expect_equal(recs[[2]]$authors, "Smith, Jane")
+})

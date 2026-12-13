@@ -32,6 +32,8 @@ parse_pubmed_xml<- function(record){
     return(res)
 }
 
+#One author as "LastName, ForeName". ForeName can be missing, and authors
+#with only a CollectiveName are skipped.
 parse_author <- function(author){
     last <- xpathSApply(author, "./LastName", xmlValue)
     if(length(last) == 0){
