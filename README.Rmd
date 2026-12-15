@@ -308,49 +308,70 @@ entrez_db_links("omim")
 
 ### Trendy topics in genetics
 
-This is one is a little more trivial, but you can also use entrez to search pubmed and
-the EUtils API allows you to limit searches by the year in which the paper was published.
-That gives is a chance to find the trendiest -omics going around (this has quite a lot
-of repeated searching, so it you want to run your own version be sure to do it
-in off peak times).
+`entrez_search()` can also count PubMed papers by year. The `mindate` and
+`maxdate` arguments limit a search to a range of dates, `datetype="pdat"` uses
+the publication date, and `retmax=0` returns the count with no IDs. This
+function counts the papers that match a term in each of several years:
 
-Let's start by making a function that finds the number of records matching a given
-search term for each of several years (using the `mindate` and `maxdate` terms from
-the Eutils API):
-
-```
-library(rentrez)
-papers_by_year <- function(years, search_term){
-    return(sapply(years, function(y) entrez_search(db="pubmed",term=search_term, mindate=y, maxdate=y, retmax=0)$count))
+```{r papers_by_year}
+papers_by_year <- function(years, search_term) {
+  sapply(years, function(y) {
+    entrez_search(db="pubmed", term=search_term, mindate=y, maxdate=y,
+                  datetype="pdat", retmax=0)$count
+  })
 }
 ```
 
-With that we can fetch the data for each term and, by searching with no term,
-find the total number of papers published in each year:
+A search with an empty term counts every paper from a year. Each omics word
+carries the `[tiab]` tag, which limits it to the title, abstract and author
+keywords. Without a tag, PubMed matches a word against a translation table that
+includes MeSH terms, so the count would include papers that do not use the
+word. These searches send 288 requests, so run your own version outside peak
+hours in the USA:
 
-
-```r
-years <- 1990:2015
+```{r omics_counts}
+years <- 1990:2025
 total_papers <- papers_by_year(years, "")
-omics <- c("genomic", "epigenomic", "metagenomic", "proteomic", "transcriptomic", "pharmacogenomic", "connectomic" )
-trend_data <- sapply(omics, function(t) papers_by_year(years, t))
-trend_props <- trend_data/total_papers
+omics <- c("genomic", "epigenomic", "metagenomic", "proteomic",
+           "transcriptomic", "pharmacogenomic", "connectomic")
+trend_data <- sapply(omics, function(t) papers_by_year(years, paste0(t, "[tiab]")))
+trend_props <- trend_data / total_papers
 ```
 
-That's the data, let's plot it:
+`trend_props` has one row for each year and one column for each word. The
+figure below plots each word on a log scale from the first year with at least 5
+papers, and its ggplot2 code is in
+[README.Rmd](https://github.com/ropensci/rentrez/blob/master/README.Rmd).
 
-```r
-library(reshape)
-library(ggplot2)
-trend_df <- melt(data.frame(years, trend_props), id.vars="years")
-p <- ggplot(trend_df, aes(years, value, colour=variable))
-p + geom_line(size=1) + scale_y_log10("number of papers")
+```{r omics-trend, echo=FALSE, fig.width=13, fig.height=7.3, fig.alt="Line chart of the share of PubMed papers from 1990 to 2025 that use each of seven omics words, on a log scale."}
+# Each line starts in the first year with at least 5 papers.
+tr <- data.frame(year = years, term = rep(omics, each = length(years)),
+                 papers = as.vector(trend_data), share = as.vector(trend_props))
+start <- tapply(seq_len(nrow(tr)), tr$term,
+                function(i) min(tr$year[i][tr$papers[i] >= 5]))
+tr <- tr[tr$year >= start[tr$term], ]
+tr$term <- factor(tr$term, levels = omics)
+cols <- setNames(c("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2"),
+                 omics)
+ends <- tr[tr$year == max(tr$year), ]
+
+ggplot(tr, aes(year, share, colour = term)) +
+  geom_line(linewidth = 1.1) +
+  ggrepel::geom_text_repel(data = ends, aes(label = term), colour = ink, size = 14 / .pt,
+                           nudge_x = 1.2, hjust = 0, direction = "y", segment.colour = ink2,
+                           segment.size = 0.3, min.segment.length = 0, box.padding = 0.25,
+                           xlim = c(max(tr$year) + 1, NA), seed = 1) +
+  scale_colour_manual(values = cols, guide = "none") +
+  scale_y_log10(breaks = 10^(-5:-1), labels = c("0.001%", "0.01%", "0.1%", "1%", "10%")) +
+  scale_x_continuous(breaks = seq(1990, 2025, 5), limits = c(1990, 2033),
+                     expand = expansion(mult = c(0.01, 0))) +
+  coord_cartesian(clip = "off") +
+  labs(title = "Share of PubMed papers that use each omics word",
+       subtitle = paste0("Papers from each year with the word in the title, abstract or author keywords ([tiab]),\n",
+                         "divided by all PubMed papers from that year. Each line starts in the first year with at least 5 such papers."),
+       x = "publication year", y = "share of PubMed papers (log scale)") +
+  theme_readme
 ```
-
-
-Giving us... well this:
-
-![](https://i.imgur.com/oSYuWqz.png)
 
 
 
