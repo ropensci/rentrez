@@ -184,9 +184,9 @@ parse_esearch.list <- function(x, history){
 
 #'@export
 print.esearch <- function(x, ...){
-    #a count-only reply (rettype="count") carries no QueryTranslation. The xml
-    #path leaves it NA and the json path leaves it zero-length, so test the
-    #length first: is.na() on a zero-length value answers logical(0).
+    #a count-only reply (rettype="count") carries no QueryTranslation, and both
+    #parsers leave it NA. The length test comes first because is.na() on a
+    #zero-length value answers logical(0).
     if(length(x$QueryTranslation) == 0 || is.na(x$QueryTranslation)){
         cat(paste("Entrez search result with", x$count, "hits\n"))
         return(invisible(x))
@@ -200,6 +200,3 @@ print.esearch <- function(x, ...){
                 "web_history object)\n Search term (as translated): "  , display_term, "\n")
     cat(msg)
 }
-
-
- c("//IdList/Id", "/eSearchResult/Count", "/eSearchResult/RetMax", "/eSearchResult/QueryTranslation")
