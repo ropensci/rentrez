@@ -50,7 +50,7 @@ parse_author <- function(author){
 parse_one_pubmed <- function(paper){
     atype <- xmlName(paper) 
     if( atype != "PubmedArticle" ){
-        pmid = xpathSApply(paper, "//PMID", xmlValue)
+        pmid = xpathSApply(paper, ".//PMID", xmlValue)
         msg = paste0("Pubmed record ", pmid, " is of type '", atype, 
                      "' which rentrez doesn't know how to parse.",
                      " Returning empty record")

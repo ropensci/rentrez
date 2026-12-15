@@ -90,6 +90,11 @@
   request sent by POST now carries them in its body, and a `by_id` request
   whose URL would be too long goes by POST like any other.
 
+* `parse_pubmed_xml()` gives only the PMID of the record it cannot parse,
+  such as a book, in its warning. The PMID was read from the whole reply, so
+  with two or more records each warning listed every PMID in the reply, run
+  together.
+
 ## MINOR IMPROVEMENTS
 
 * HTTP failures name the query that caused them, with the API key removed. The
