@@ -308,6 +308,8 @@ Giving us... well this:
 
 ![](https://i.imgur.com/oSYuWqz.png)
 
+Please note that this package is released with a [Contributor Code of Conduct](https://ropensci.org/code-of-conduct/). By contributing to this project, you agree to abide by its terms.
+
 ------------------------------------------------------------------------
 
 [![](https://ropensci.org/public_images/github_footer.png)](https://ropensci.org/)
