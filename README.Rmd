@@ -1,7 +1,9 @@
 ---
 output:
   md_document:
-    variant: markdown_github
+    variant: gfm
+    md_extensions: "-smart"
+    pandoc_args: ["--wrap=none"]
 ---
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
@@ -9,10 +11,11 @@ output:
 ```{r, echo = FALSE}
 knitr::opts_chunk$set(
   collapse = FALSE,
-  comment = "#"
+  comment = "#",
+  fig.path = "man/figures/README-",
+  dev = "ragg_png",
+  dpi = 200
 )
-knitr::opts_knit$set(upload.fun = knitr::imgur_upload, base.url = NULL)  
-
 ```
 
 [![R-CMD-check](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml)

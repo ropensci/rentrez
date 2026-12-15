@@ -6,7 +6,7 @@
 ^rentrez_.*\.tar\.gz$
 ^README\.md$
 ^README\.Rmd$
-^README-.*\.png$
+^man/figures/README-.*\.png$
 ^\.github$
 ^revdep/
 ^doc$
