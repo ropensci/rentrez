@@ -1,4 +1,4 @@
-# rentrez (development version)
+# rentrez 1.3.0
 
 ## BUG FIXES
 
