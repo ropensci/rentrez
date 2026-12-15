@@ -28,7 +28,7 @@ In many cases, doing something interesting with `EUtils` will take multiple call
 
 ### Getting data from that great paper you've just read
 
-Let's say I've just read a paper on the evolution of Hox genes, [Di-Poi *et al*. (2010)](dx.doi.org/10.1038/nature08789), and I want to get the data required to replicate their results. First, I need the unique ID for this paper in pubmed (the PMID). Unfortunately, many journals don't give PMIDS for their papers, but we can use `entrez_search` to find the paper using the doi field:
+Let's say I've just read a paper on the evolution of Hox genes, [Di-Poi *et al*. (2010)](https://doi.org/10.1038/nature08789), and I want to get the data required to replicate their results. First, I need the unique ID for this paper in pubmed (the PMID). Unfortunately, many journals don't give PMIDS for their papers, but we can use `entrez_search` to find the paper using the doi field:
 
 ``` r
 library(rentrez)
@@ -83,7 +83,7 @@ cat(substr(hox_proteins, 1, 237))
     # LPSYGLFPVLSKRNEGPSQSMVPASHTYMSGMEVWLDPPRSCRLEDPESPQATSCSFTPNIKEENSYCLY
     # DSDKGPKEATATDLSTFPRLTSEVCSMNNV
 
-### Retrieving datasets associated a particular organism.
+### Retrieving datasets associated with a particular organism.
 
 I like spiders. So let's say I want to learn a little more about New Zealand's endemic "black widow" the katipo. Specifically, in the past the katipo has been split into two species, can we make a phylogeny to test this idea?
 
