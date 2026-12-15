@@ -72,9 +72,10 @@ single objects as well as lists.
 }
 \examples{
 \dontrun{
- pop_ids = c("307082412", "307075396", "307075338", "307075274")
- pop_summ <- entrez_summary(db="popset", id=pop_ids)
- extract_from_esummary(pop_summ, "title")
+ katipo <- entrez_search(db="nuccore", term="Latrodectus katipo[Organism]",
+                         retmax=4)
+ katipo_summ <- entrez_summary(db="nuccore", id=katipo$ids)
+ extract_from_esummary(katipo_summ, "title")
  
  # clinvar example
  res <- entrez_search(db = "clinvar", term = "BRCA1", retmax=10)
