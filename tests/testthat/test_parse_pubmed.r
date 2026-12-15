@@ -65,3 +65,30 @@ test_that("parse_pubmed_xml keeps the authors of two records separate", {
     expect_equal(recs[[1]]$authors, "Madonna")
     expect_equal(recs[[2]]$authors, "Smith, Jane")
 })
+
+# rentrez warns about a record it cannot parse, such as a book, and names its
+# PMID. The PMID was read from the whole reply, so each warning listed every
+# PMID in it. No network needed.
+test_that("the warning for a book record names only that book", {
+    book <- function(pmid) {
+        paste0("<PubmedBookArticle><BookDocument>",
+               "<PMID Version=\"1\">", pmid, "</PMID>",
+               "</BookDocument></PubmedBookArticle>")
+    }
+    books <- paste0(book("20301725"), book("20301418"), "</PubmedArticleSet>")
+    xml <- sub("</PubmedArticleSet>", books,
+               pubmed_xml("<Author><LastName>Smith</LastName></Author>"),
+               fixed = TRUE)
+    seen <- character()
+    recs <- withCallingHandlers(parse_pubmed_xml(xml), warning = function(w) {
+        seen <<- c(seen, conditionMessage(w))
+        invokeRestart("muffleWarning")
+    })
+    expect_equal(seen, paste0("Pubmed record ", c("20301725", "20301418"),
+                              " is of type 'PubmedBookArticle'",
+                              " which rentrez doesn't know how to parse.",
+                              " Returning empty record"))
+    expect_equal(recs[[1]]$pmid, "12345678")
+    expect_true(attr(recs[[2]], "empty"))
+    expect_true(attr(recs[[3]], "empty"))
+})
