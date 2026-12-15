@@ -100,7 +100,7 @@ In this case we'll get the protein sequences as fasta files, using '
 
 ```{r proteins}
 hox_proteins <- entrez_fetch(db="protein", id=hox_data$links$pubmed_protein, rettype="fasta")
-cat(substr(hox_proteins, 1, 237))
+cat(substr(hox_proteins, 1, 219))
 ```
 
 ### Retrieving sequences for a particular organism
@@ -240,8 +240,8 @@ snp_search <- entrez_search(db="snp",
 snp_search
 ```
 
-When I wrote this that was a little over 200 000 SNPs. It's probably not a good
-idea to set `retmax` to 200 000 and just download all of those identifiers.
+The search finds more than a million SNPs, so it's probably not a good idea to
+set `retmax` that high and just download all of those identifiers.
 Instead, we could store this list of IDs on the NCBI's server and refer to them
 in later calles to functions like `entrez_link` and `entrez_fetch` that accept
 a web history object. 
