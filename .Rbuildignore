@@ -3,14 +3,11 @@
 ^\.pre-commit-config\.yaml$
 ^_pkgdown\.yml$
 ^docs$
-^\.git/$
-^rentrez_*\.tar\.gz$
+^rentrez_.*\.tar\.gz$
 ^README\.md$
-^README\.rmd$
-^CONTRIBUTING\.md$
 ^README\.Rmd$
-^README-*\.png$
-^.github$
+^README-.*\.png$
+^\.github$
 ^revdep/
 ^doc$
 ^Meta$
