@@ -24,11 +24,11 @@ Authors:
 \itemize{
   \item Samuel Bharti \email{samuelbharti.io@gmail.com} (\href{https://orcid.org/0000-0003-4190-7058}{ORCID})
   \item David Winter \email{david.winter@gmail.com} (\href{https://orcid.org/0000-0002-6165-0029}{ORCID})
-  \item Indraneel Chakraborty \email{hello.indraneel@gmail.com} (\href{https://orcid.org/0000-0001-6958-8269}{ORCID})
 }
 
 Other contributors:
 \itemize{
+  \item Indraneel Chakraborty \email{hello.indraneel@gmail.com} (\href{https://orcid.org/0000-0001-6958-8269}{ORCID}) [contributor]
   \item Scott Chamberlain \email{myrmecocystus@gmail.com} (\href{https://orcid.org/0000-0003-1444-9135}{ORCID}) [contributor]
   \item Han Guangchun \email{hanguangchun@gmail.com} (\href{https://orcid.org/0000-0001-9277-2507}{ORCID}) [contributor]
 }
