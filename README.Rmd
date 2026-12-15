@@ -20,13 +20,13 @@ knitr::opts_knit$set(upload.fun = knitr::imgur_upload, base.url = NULL)
 [![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.32420.svg)](https://doi.org/10.5281/zenodo.32420)
 
 
-#rentrez
+# rentrez
 
 `rentrez` provides functions that work with the [NCBI Eutils](https://www.ncbi.nlm.nih.gov/books/NBK25500/)
 API to search, download data from, and otherwise interact with NCBI databases.
 
 
-##Install
+## Install
 
 `rentrez` is on CRAN, so you can get the latest stable release with `install.packages("rentrez")`. This repository will sometimes be a little ahead of the CRAN version, if you want the latest (and possibly greatest) version you can install
 the current github version using Hadley Wickham's [devtools](https://github.com/r-lib/devtools).
@@ -38,7 +38,7 @@ install_github("ropensci/rentrez")
 
 
 
-##The EUtils API
+## The EUtils API
 
 Each of the functions exported by `rentrez` is documented, and this README and
 the package vignette provide examples of how to use the functions together as part
@@ -55,16 +55,16 @@ one of the [contact methods described here](https://ropensci.org/contact/),
 or [by filing an issue](https://github.com/ropensci/rentrez/issues)
 
 
-##Examples
+## Examples
 
 In many cases, doing something interesting with `EUtils` will take multiple
 calls. Here are a few examples of how the functions work together (check out the
 package vignette for others).
 
-###Getting data from that great paper you've just read
+### Getting data from that great paper you've just read
 
 Let's say I've just read a paper on the evolution of Hox genes,
-[Di-Poi _et al_. (2010)](dx.doi.org/10.1038/nature08789), and I want to get the
+[Di-Poi _et al_. (2010)](https://doi.org/10.1038/nature08789), and I want to get the
 data required to replicate their results. First, I need the unique ID for this
 paper in pubmed (the PMID). Unfortunately, many journals don't give PMIDS for their
 papers, but we can use `entrez_search` to find the paper using the doi field:
@@ -100,7 +100,7 @@ hox_proteins <- entrez_fetch(db="protein", id=hox_data$links$pubmed_protein, ret
 cat(substr(hox_proteins, 1, 237))
 ```
 
-###Retrieving datasets associated a particular organism.
+### Retrieving datasets associated with a particular organism.
 
 I like spiders. So let's say I want to learn a little more about New Zealand's
 endemic "black widow" the katipo. Specifically, in the past the katipo has
@@ -219,7 +219,7 @@ The records come to us as parsed XML objects, which you could futher process
 with the `XML` library or write to disk for later use.
 
 
-###Getting information about NCBI databases
+### Getting information about NCBI databases
 
 Most of the examples above required some background information about what
 databases NCBI has to offer, and how they can be searched. `rentrez` provides
@@ -257,7 +257,7 @@ NCBI databases which might contain linked-records.
 entrez_db_links("omim")
 ```
 
-###Trendy topics in genetics
+### Trendy topics in genetics
 
 This is one is a little more trivial, but you can also use entrez to search pubmed and
 the EUtils API allows you to limit searches by the year in which the paper was published.
