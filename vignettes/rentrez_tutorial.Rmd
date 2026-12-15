@@ -1,6 +1,6 @@
 ---
 title: Rentrez Tutorial
-author: "David winter"
+author: "David Winter"
 date: "`r Sys.Date()`"
 output: 
     rmarkdown::html_vignette:
