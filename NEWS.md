@@ -1,5 +1,8 @@
 # rentrez 1.3.0
 
+Samuel Bharti is the new maintainer of rentrez. David Winter maintained it
+through version 1.2.4.
+
 ## BUG FIXES
 
 * `entrez_link()` now reports what NCBI said when a reply carries no usable
