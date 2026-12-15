@@ -9,15 +9,16 @@
 
 * `entrez_link(cmd = "llinks")` and its siblings return an empty set for an ID
   that has no linkouts, where they used to fail. An ID with nothing to link is
-  an answer rather than a failure, so only a reply carrying an NCBI error
-  stops now.
+  a valid answer, so only a reply carrying an NCBI error stops now.
 
-* `entrez_search(rettype = "count")` returns the count, and the result prints.
-  A count-only reply carries a `Count` and nothing else, which the parser read
-  as missing nodes and `print()` read as a missing query translation (#153).
-  Asking for `use_history` alongside it now warns and attaches no web history,
-  where before it failed on the same subscript. NCBI sends no QueryKey or
-  WebEnv for a count-only search, so there is none to attach.
+* `entrez_search(rettype = "count")` returns the count, and the result prints,
+  for both `retmode = "xml"` and `"json"`. Asking for `use_history` alongside
+  it warns and attaches no web history, since NCBI sends no QueryKey or WebEnv
+  for a count-only search. A count-only reply carries a `Count` and nothing
+  else. The xml parser failed on it with "subscript out of bounds" (#153). The
+  json parser built a result with an element named `NA` and no query
+  translation, so `print()` failed, and with `use_history` it attached an
+  empty web history (#210, thanks @LeonidasZhak).
 
 * `entrez_search(retmode = "json", use_history = TRUE)` returns the web
   history NCBI sent. The json parser read the QueryKey and WebEnv from a
@@ -27,11 +28,12 @@
   same order as an xml one now (#223).
 
 * `entrez_link(by_id = TRUE)` returns a list for a single ID, as it already did
-  for several, and no longer warns that the ID was invalid when it was not
-  (#175).
+  for several, and no longer warns that the ID was invalid when it was not.
+  `linkout_urls()` takes one element of that list, as in
+  `linkout_urls(res[[1]])` (#175).
 
 * `entrez_search()` reports what NCBI said when a search comes back with no
-  result, rather than failing on a subscript. NCBI answers a bad database name
+  result, where it used to fail on a subscript. NCBI answers a bad database name
   with an ordinary HTTP 200 whose body carries the reason, and the JSON path
   did not check for it at all, so `retmode = "json"` returned a record built
   from missing pieces that then failed when printed (#187).
@@ -90,6 +92,11 @@
   request sent by POST now carries them in its body, and a `by_id` request
   whose URL would be too long goes by POST like any other.
 
+* `parse_pubmed_xml()` gives each author their own first name. PubMed leaves
+  out `ForeName` for some authors, and the names were paired by position, so
+  first names landed on the wrong authors. An author with no first name now
+  comes back as the last name alone (#250, thanks @chenyangsu).
+
 * `parse_pubmed_xml()` gives only the PMID of the record it cannot parse,
   such as a book, in its warning. The PMID was read from the whole reply, so
   with two or more records each warning listed every PMID in the reply, run
@@ -97,7 +104,7 @@
 
 ## MINOR IMPROVEMENTS
 
-* HTTP failures name the query that caused them, with the API key removed. The
+* HTTP failures end with the URL of the request, with the API key removed. The
   key reaches these messages two ways, in the query string whenever one is set
   and quoted back by NCBI when it rejects one, and these messages get pasted
   into bug reports (#159).
