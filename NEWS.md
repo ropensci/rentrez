@@ -119,6 +119,10 @@ through version 1.2.4.
 
 * Removed stray characters from two error messages (#211).
 
+* The `entrez_summary()` example searches `nuccore`. NCBI no longer serves the
+  `popset` database to ESearch or ESummary, so the old example stopped with an
+  error (#214).
+
 # rentrez 1.2.4
 
 Maintenance release to meet CRAN policies.
