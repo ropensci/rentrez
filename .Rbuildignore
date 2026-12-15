@@ -3,7 +3,6 @@
 ^\.pre-commit-config\.yaml$
 ^_pkgdown\.yml$
 ^docs$
-^staticdocs$
 ^\.git/$
 ^rentrez_*\.tar\.gz$
 ^README\.md$

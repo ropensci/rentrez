@@ -1,6 +1,5 @@
 # What a working copy of rentrez accumulates: R session state, build and check
-# output, and test artefacts. staticdocs/ is deliberately absent because it is
-# tracked content, not generated.
+# output, and test artefacts.
 
 # R session and project files
 .Rproj.user/
