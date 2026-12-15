@@ -40,7 +40,7 @@ in [OMIM](https://www.ncbi.nlm.nih.gov/omim).
 
 
 The NCBI makes this data available through a [web interface](https://www.ncbi.nlm.nih.gov/),
-an [FTP server](ftp://ftp.ncbi.nlm.nih.gov/) and through a REST API called the
+an [FTP server](https://ftp.ncbi.nlm.nih.gov/) and through a REST API called the
 [Entrez Utilities](https://www.ncbi.nlm.nih.gov/books/NBK25500/) (`Eutils` for
 short). This package provides functions to use that API, allowing users to
 gather and combine data from multiple NCBI databases in the comfort of an R
@@ -558,11 +558,6 @@ upload
 ```
 The NCBI sends you back some information you can use to refer to the posted IDs. 
 In `rentrez`, that information is represented as a `web_history` object. 
-
-Note that if you have a very long list of IDs you may receive a 414 error when
-you try to upload them. If you have such a list (and they come from an external
-sources rather than a search that can be save to a `web_history` object), you
-may have to 'chunk' the IDs into smaller sets that can processed. 
 
 ### Get a `web_history` object from `entrez_search` or `entrez_link()`
 
