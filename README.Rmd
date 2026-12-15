@@ -103,76 +103,122 @@ hox_proteins <- entrez_fetch(db="protein", id=hox_data$links$pubmed_protein, ret
 cat(substr(hox_proteins, 1, 237))
 ```
 
-### Retrieving datasets associated with a particular organism.
+### Retrieving sequences for a particular organism
 
-I like spiders. So let's say I want to learn a little more about New Zealand's
-endemic "black widow" the katipo. Specifically, in the past the katipo has
-been split into two species, can we make a phylogeny to test this idea?
-
-The first step here is to use the function `entrez_search` to find datasets
-that include katipo sequences. The `popset` database has sequences arising from
-phylogenetic or population-level studies, so let's start there.
+The katipo (*Latrodectus katipo*) is a widow spider found only in New Zealand.
+The `nuccore` database holds nucleotide sequence records from GenBank, RefSeq
+and other sources, and the `[Organism]` field finds the ones from the katipo:
 
 ```{r katipo}
-library(rentrez)
-katipo_search <- entrez_search(db="popset", term="Latrodectus katipo[Organism]")
+katipo_search <- entrez_search(db="nuccore", term="Latrodectus katipo[Organism]")
 katipo_search$count
 ```
 
-In this search `count` is the total number of hits returned for the search term.
-We can use `entrez_summary` to learn a little about these datasets. `rentrez`
-will parse this xml into a list of `esummary` records, with each list entry
-corresponding to one of the IDs it is passed. In this case we get six records,
-and we see what each one contains like so:
-
+`count` is the number of records that match the search. The `ids` element holds
+only the first 20 of them, because `retmax` is 20 by default. `entrez_summary()`
+returns one `esummary` record for each ID it is given:
 
 ```{r summ}
-katipo_summs <- entrez_summary(db="popset", id=katipo_search$ids)
+katipo_summs <- entrez_summary(db="nuccore", id=katipo_search$ids[1:4])
 katipo_summs
 ```
-An  we can extract specific elements from list of summary records with
-`extract_from_esummary`:
+
+`extract_from_esummary()` takes the same element from each record:
 
 ```{r extract}
 titles <- extract_from_esummary(katipo_summs, "title")
 unname(titles)
 ```
 
-Let's just get the two mitochondrial loci (COI and trnL), using `entrez_fetch`:
+Some of the katipo records hold the mitochondrial COI gene, the usual DNA
+barcode for animals. GenBank records use more than one name for this gene, so
+the search term lists COI, COX1 and CO1. With `retmax=100` the search returns
+up to 100 IDs, and `entrez_fetch()` downloads those records as FASTA text:
 
 ```{r fetch}
-COI_ids <- katipo_search$ids[c(2,6)]
-trnL_ids <- katipo_search$ids[5]
-COI <- entrez_fetch(db="popset", id=COI_ids, rettype="fasta")
-trnL <- entrez_fetch(db="popset", id=trnL_ids, rettype="fasta")
+coi <- "(COI[Gene] OR COX1[Gene] OR CO1[Gene])"
+katipo_coi <- entrez_search(db="nuccore",
+                            term=paste("Latrodectus katipo[Organism] AND", coi),
+                            retmax=100)
+coi_fasta <- entrez_fetch(db="nuccore", id=katipo_coi$ids, rettype="fasta")
+cat(substr(coi_fasta, 1, 300))
 ```
 
-The "fetched" results are fasta formatted characters, which can be written
-to disk easily:
+The result is plain text, so `write()` saves it as a FASTA file:
 
 ```r
-write(COI, "Test/COI.fasta")
-write(trnL, "Test/trnL.fasta")
+write(coi_fasta, "katipo_COI.fasta")
 ```
 
-Once you've got the sequences you can do what you want with them, but I wanted
-a phylogeny and we can do that entirly within R. 
-To get a nice tree with legible tip labels I'm gong to
-use `stringr` to extract just the species names and `ape` to built and root and
-neighbor joining tree:
+The same gene search over the whole genus shows how the katipo compares with
+the other widow spiders. With `retmax=1000` the search returns up to 1000 IDs,
+and the summary of each record gives its species name:
 
-```r
-library(ape)
-tf <- tempfile()
-write(COI, tf)
-coi <- read.dna(tf, format="fasta")
-coi_aligned <- muscle(coi)
-tree <- nj(dist.dna(coi_aligned))
-tree$tip.label <- stringr::str_extract(tree$tip.label, "Steatoda [a-z]+|Latrodectus [a-z]+")
-plot( root(tree, outgroup="Steatoda grossa" ), cex=0.8)
+```{r coi_genus}
+genus_coi <- entrez_search(db="nuccore",
+                           term=paste("Latrodectus[Organism] AND", coi),
+                           retmax=1000)
+genus_coi$count
+genus_summs <- entrez_summary(db="nuccore", id=genus_coi$ids)
+species <- unlist(extract_from_esummary(genus_summs, "organism"))
+head(sort(table(species), decreasing=TRUE))
 ```
 
-![](https://i.imgur.com/8n9UeIi.png)
+The figure below counts these records for each species. The ggplot2 code that
+draws it is in
+[README.Rmd](https://github.com/ropensci/rentrez/blob/master/README.Rmd).
+
+```{r widow-coi, echo=FALSE, fig.width=13, fig.height=8.5, fig.alt="Horizontal bar chart of the number of COI sequences in GenBank for each widow spider species, with the katipo bar in dark blue."}
+library(ggplot2)
+ink <- "#191919"
+ink2 <- "#666666"
+theme_readme <- theme_minimal(base_size = 16) +
+  theme(plot.title = element_text(size = 18, face = "bold", colour = ink),
+        plot.subtitle = element_text(size = 14, colour = ink2, margin = margin(b = 10)),
+        axis.title = element_text(size = 16, colour = ink2),
+        axis.text = element_text(size = 14, colour = ink),
+        panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(colour = "#e7e7e7", linewidth = 0.4),
+        plot.background = element_rect(fill = "white", colour = NA),
+        plot.margin = margin(16, 24, 12, 16))
+
+# Species with fewer than 3 records share one bar, and so do the records with
+# no species name. Both grouped bars sit at the bottom.
+sp <- as.data.frame(table(organism = species), responseName = "records",
+                    stringsAsFactors = FALSE)
+unnamed <- grepl(" sp\\.", sp$organism)
+few <- !unnamed & sp$records < 3
+named <- sp[!unnamed & !few, ]
+named <- named[order(named$records, named$organism, decreasing = c(FALSE, TRUE),
+                     method = "radix"), ]
+groups <- data.frame(organism = c("unnamed", "few"),
+                     records = c(sum(sp$records[unnamed]), sum(sp$records[few])))
+groups <- groups[groups$records > 0, ]
+bars <- rbind(groups, named)
+bars$organism <- factor(bars$organism, levels = bars$organism)
+bars$kind <- ifelse(bars$organism %in% c("unnamed", "few"), "group",
+                    ifelse(bars$organism == "Latrodectus katipo", "katipo", "species"))
+labs <- sprintf('italic("%s")', levels(bars$organism))
+labs[levels(bars$organism) == "unnamed"] <- 'italic("Latrodectus")~"sp., no species name"'
+labs[levels(bars$organism) == "few"] <- sprintf('"%d other species, 1 or 2 records each"', sum(few))
+
+ggplot(bars, aes(records, organism, fill = kind)) +
+  geom_col(width = 0.72) +
+  geom_text(aes(label = records), hjust = -0.25, size = 14 / .pt, colour = ink) +
+  scale_fill_manual(values = c(species = "#84b9f3", katipo = "#1b64be", group = "#c2c2c2"),
+                    guide = "none") +
+  scale_y_discrete(labels = parse(text = labs)) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.08))) +
+  labs(title = "COI sequences in GenBank for each widow spider species",
+       subtitle = sprintf(paste0("%d nuccore records for Latrodectus with a COI, COX1 or CO1 gene, %s.\n",
+                                 "The katipo is in dark blue. The grey bars are groups, not single species."),
+                          sum(sp$records), paste(month.name[as.POSIXlt(Sys.Date())$mon + 1],
+                                                format(Sys.Date(), "%Y"))),
+       x = "COI sequences (nuccore records)", y = "species") +
+  theme_readme +
+  theme(panel.grid.major.y = element_blank(),
+        axis.line.y = element_line(colour = "#c2c2c2", linewidth = 0.5))
+```
 
 
 ### web_history and big queries
