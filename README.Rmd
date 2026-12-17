@@ -18,12 +18,18 @@ knitr::opts_chunk$set(
 )
 ```
 
-[![R-CMD-check](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml)
-[![CRAN](https://cranlogs.r-pkg.org/badges/rentrez)](https://CRAN.R-project.org/package=rentrez)
-[![DOI](https://zenodo.org/badge/doi/10.5281/zenodo.32420.svg)](https://doi.org/10.5281/zenodo.32420)
-
-
 # rentrez
+
+<!-- badges: start -->
+[![Project Status: Active](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
+[![CRAN status](https://www.r-pkg.org/badges/version/rentrez)](https://CRAN.R-project.org/package=rentrez)
+[![CRAN checks](https://badges.cranchecks.info/worst/rentrez.svg)](https://cran.r-project.org/web/checks/check_results_rentrez.html)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/last-month/rentrez)](https://CRAN.R-project.org/package=rentrez)
+[![R-universe](https://ropensci.r-universe.dev/badges/rentrez)](https://ropensci.r-universe.dev/rentrez)
+[![R-CMD-check](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/ropensci/rentrez/actions/workflows/R-CMD-check.yaml)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.32420-1682D4)](https://doi.org/10.5281/zenodo.32420)
+
+<!-- badges: end -->
 
 `rentrez` provides functions that work with the [NCBI Eutils](https://www.ncbi.nlm.nih.gov/books/NBK25500/)
 API to search, download data from, and otherwise interact with NCBI databases.
