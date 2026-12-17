@@ -1,5 +1,5 @@
 Package: rentrez
-Version: 1.3.0
+Version: 1.3.0.9000
 Title: 'Entrez' in R
 Authors@R: c(
     person("David", "Winter", role = "aut",
