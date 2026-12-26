@@ -98,11 +98,14 @@ katipo_summs
     # List of  4 esummary records. First record:
     # 
     #  $`3277378348`
-    # esummary result with 24 items:
-    #  [1] uid         term        caption     title       extra       gi         
-    #  [7] createdate  updatedate  taxid       slen        biomol      moltype    
-    # [13] topology    sourcedb    projectid   subtype     subname     tech       
-    # [19] geneticcode organism    biosample   statistics  properties  oslt
+    # esummary result with 25 items:
+    #  [1] uid              term             caption          title           
+    #  [5] extra            gi               createdate       updatedate      
+    #  [9] taxid            slen             biomol           moltype         
+    # [13] topology         sourcedb         projectid        subtype         
+    # [17] subname          tech             geneticcode      organism        
+    # [21] biosample        statistics       properties       oslt            
+    # [25] accessionversion
 
 `extract_from_esummary()` takes the same element from each record:
 
