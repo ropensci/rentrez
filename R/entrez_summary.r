@@ -208,9 +208,11 @@ parse_esumm_list <- function(node){
 
 #' @export 
 print.esummary <- function(x, ...){
-    len <- length(x)
-    cat(paste("esummary result with", len - 1, "items:\n"))
-    print(names(x)[-len], quote=FALSE)
+    #a version 1.0 record also holds the xml file it came from
+    is_file <- vapply(x, inherits, logical(1), what="XMLInternalDocument")
+    items <- names(x)[!is_file]
+    cat(paste("esummary result with", length(items), "items:\n"))
+    print(items, quote=FALSE)
 }
 
 #' @export
