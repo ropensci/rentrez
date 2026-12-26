@@ -161,6 +161,9 @@ parse_esummary.XMLInternalDocument  <- function(x, version, always_return_list){
         res <- lapply(x["//DocumentSummary"], xmlToList)
         res <- lapply(res, add_class, "esummary")
         names(res) <- sapply(res, function(x) x[[".attrs"]]["uid"])
+        if(length(res)==1 & !always_return_list){
+            return(res[[1]])
+        }
     }
     else{
         recs <- x["//DocSum"] 
