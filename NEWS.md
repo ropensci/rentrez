@@ -1,5 +1,11 @@
 # rentrez (development version)
 
+## BUG FIXES
+
+* `entrez_summary(retmode = "xml")` returns a single record for one ID, as its
+  help page says and as json and version 1.0 summaries do. It returned a list
+  that held the record. `always_return_list = TRUE` still gives that list.
+
 # rentrez 1.3.0
 
 Samuel Bharti is the new maintainer of rentrez. David Winter maintained it
