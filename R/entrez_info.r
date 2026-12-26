@@ -43,7 +43,7 @@ entrez_info <- function(db=NULL, config=NULL){
 #' entrez_dbs()
 #'}
 entrez_dbs <- function(config=NULL){
-    xpathSApply(entrez_info(config), "//DbName", xmlValue)
+    xpathSApply(entrez_info(config=config), "//DbName", xmlValue)
 }
 
 
