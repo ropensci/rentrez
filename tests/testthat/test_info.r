@@ -29,6 +29,10 @@ test_that(" We can get summary information on DBs", {
     expect_named(cdd)
 })
 
+test_that("We can pass httr options to entrez_dbs", {
+    expect_true("pubmed" %in% net(entrez_dbs(config=httr::timeout(60))))
+})
+
 test_that("We can retrieve serach fields", {
     skip_without_ncbi(ncbi_ok)
     expect_that(search_fields, is_a("eInfoSearch"))
